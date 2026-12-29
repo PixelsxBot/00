@@ -34,6 +34,11 @@ jobs:
       - name: Install yt-dlp
         run: pip install --quiet yt-dlp
 
+      - name: Install deno (JS runtime for yt-dlp)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - name: Install npm deps
         run: npm install
 
