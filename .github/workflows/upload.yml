@@ -1,0 +1,51 @@
+name: Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (discover + plan only, no upload)"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+  schedule:
+    - cron: "0 */3 * * *"
+
+concurrency:
+  group: upload-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install yt-dlp
+        run: pip install --quiet yt-dlp
+
+      - name: Install npm deps
+        run: npm install
+
+      - name: Run
+        env:
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          STATE_GIST_ID: ${{ secrets.STATE_GIST_ID }}
+          STATE_GIST_PAT: ${{ secrets.STATE_GIST_PAT }}
+          CONFIG_GIST_ID: ${{ secrets.CONFIG_GIST_ID }}
+          CONFIG_GIST_PAT: ${{ secrets.CONFIG_GIST_PAT }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          COOKIES_TXT: ${{ secrets.COOKIES_TXT }}
+        run: npx tsx src/index.ts
