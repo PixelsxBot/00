@@ -1,7 +1,7 @@
 import { loadConfig } from "./config";
 import { loadState, saveState } from "./state";
-import { discoverShorts } from "./kick-discover";
-import { downloadShort } from "./kick-download";
+import { discoverShorts } from "./youtube-discover";
+import { downloadShort } from "./youtube-download";
 import { addFrame } from "./frame";
 import { uploadToYouTube } from "./upload-youtube";
 import { ymdInChicago, buildTitleFromShort } from "./format";
